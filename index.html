@@ -63,8 +63,9 @@
         <i data-lucide="filter" class="w-3.5 h-3.5"></i> Liste:
       </span>
       <select id="category-select" onchange="changeCategory(this.value)" class="flex-1 bg-slate-900 text-slate-200 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-700/80 outline-none focus:border-indigo-500 transition-all cursor-pointer">
-        <option value="board">🎯 Son Ders Kelimeleri (Tahta - 20)</option>
-        <option value="all" selected>⚡ Karışık Tüm Haftalar (60 Kelime)</option>
+        <option value="last_week">🎯 Son Haftanın Kelimeleri (20 Kelime)</option>
+        <option value="board">📌 Önceki Ders Kelimeleri (Tahta - 20)</option>
+        <option value="all" selected>⚡ Karışık Tüm Haftalar (94 Kelime)</option>
       </select>
     </div>
 
@@ -87,7 +88,7 @@
   <main class="w-full max-w-md mx-auto my-auto py-3">
     <!-- İlerleme Çubuğu -->
     <div class="flex items-center justify-between text-xs text-slate-400 font-medium mb-2 px-1">
-      <span id="card-counter">1 / 60</span>
+      <span id="card-counter">1 / 94</span>
       <span id="flip-hint" class="text-indigo-400 flex items-center gap-1">
         <i data-lucide="touch-spread" class="w-3.5 h-3.5"></i>
         Dokun ve çevir
@@ -157,8 +158,46 @@
   </footer>
 
   <script>
-    // TÜM KELİME HAVUZU (Tahta + Defter Notları)
+    // TÜM KELİME HAVUZU (Son Hafta + Tahta + Defter Notları)
     const masterVocabulary = [
+      // --- SON HAFTANIN KELİMELERİ (Grup: 'last_week' - 20 Adet) ---
+      { en: "Budget", tr: "Bütçe", group: "last_week" },
+      { en: "Fee", tr: "Ücret", group: "last_week" },
+      { en: "Worth", tr: "Değer, değerinde olmak", group: "last_week" },
+      { en: "Accumulate", tr: "Biriktirmek", group: "last_week" },
+      { en: "Crowded", tr: "Kalabalık", group: "last_week" },
+      { en: "Intense", tr: "Yoğun", group: "last_week" },
+      { en: "Dramatically", tr: "Etkileyici, önemli, çarpıcı şekilde", group: "last_week" },
+      { en: "Rent", tr: "Kiralamak", group: "last_week" },
+      { en: "Property", tr: "Mülk", group: "last_week" },
+      { en: "Spacious", tr: "Geniş, ferah", group: "last_week" },
+      { en: "Earn", tr: "Para kazanmak", group: "last_week" },
+      { en: "Deadline", tr: "Bitiş tarihi, son tarih", group: "last_week" },
+      { en: "Expose", tr: "Maruz bırakmak", group: "last_week" },
+      { en: "Urgent", tr: "Acil", group: "last_week" },
+      { en: "Alleviate", tr: "Hafifletmek, etkisini azaltmak", group: "last_week" },
+      { en: "Fed up with", tr: "Bıkmış, usanmış", group: "last_week" },
+      { en: "Restrict", tr: "Sınırlamak, yasaklamak", group: "last_week" },
+      { en: "Contain", tr: "İçermek, kapsamak", group: "last_week" },
+      { en: "Consume", tr: "Tüketmek, bitirmek", group: "last_week" },
+      { en: "Run out of", tr: "Bitirmek, tüketmek", group: "last_week" },
+
+      // --- DEFTER 3. SAYFA (Grup: 'notebook' - 14 Yeni Adet) ---
+      { en: "Manage", tr: "Yönetmek", group: "notebook" },
+      { en: "Arrange", tr: "Ayarlamak, organize etmek", group: "notebook" },
+      { en: "Avoid", tr: "Kaçınmak", group: "notebook" },
+      { en: "Schedule", tr: "Program, zaman çizelgesi", group: "notebook" },
+      { en: "Task", tr: "Görev", group: "notebook" },
+      { en: "Appointment", tr: "Randevu", group: "notebook" },
+      { en: "Delay", tr: "Gecikme", group: "notebook" },
+      { en: "Available", tr: "Müsait", group: "notebook" },
+      { en: "Afford", tr: "Maddi gücü yetmek", group: "notebook" },
+      { en: "Charge", tr: "Ücret istemek", group: "notebook" },
+      { en: "Replace", tr: "Yenisiyle değiştirmek", group: "notebook" },
+      { en: "Exchange", tr: "Bir ürün yerine başka bir ürün almak", group: "notebook" },
+      { en: "Book", tr: "Rezervasyon yapmak", group: "notebook" },
+      { en: "Reach", tr: "Ulaşmak", group: "notebook" },
+
       // --- TAHTADAKİ KELİMELER (Grup: 'board' - 20 Adet) ---
       { en: "Demonstrate", tr: "Göstermek, kanıtlamak, sergilemek", group: "board" },
       { en: "Evaluate", tr: "Değerlendirmek", group: "board" },
@@ -246,8 +285,10 @@
 
     function updateHeaderBadge() {
       const badge = document.getElementById("week-badge");
-      if (currentCategory === 'board') {
-        badge.innerText = `🎯 Son Ders Kelimeleri (${currentList.length} Kelime)`;
+      if (currentCategory === 'last_week') {
+        badge.innerText = `🎯 Son Haftanın Kelimeleri (${currentList.length} Kelime)`;
+      } else if (currentCategory === 'board') {
+        badge.innerText = `📌 Önceki Ders Kelimeleri (${currentList.length} Kelime)`;
       } else {
         badge.innerText = `⚡ Karışık Tüm Haftalar (${currentList.length} Kelime)`;
       }
@@ -272,7 +313,13 @@
       document.getElementById("progress-bar").style.width = `${progressPercent}%`;
 
       const groupTag = document.getElementById("card-group-tag");
-      groupTag.innerText = item.group === 'board' ? "🎯 Son Ders" : "📚 Eski Hafta";
+      if (item.group === 'last_week') {
+        groupTag.innerText = "🎯 Son Hafta";
+      } else if (item.group === 'board') {
+        groupTag.innerText = "📌 Önceki Ders";
+      } else {
+        groupTag.innerText = "📚 Eski Hafta";
+      }
 
       const frontWordEl = document.getElementById("front-word");
       const frontLangTagEl = document.getElementById("front-lang-tag");
