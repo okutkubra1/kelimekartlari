@@ -38,6 +38,58 @@
     .rotate-y-180 {
       transform: rotateY(180deg);
     }
+
+    /* Kelime Anlam Balonu (Tooltip) */
+    .word-tip {
+      display: inline;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.55);
+      border-radius: 3px;
+      padding: 0 1px;
+      cursor: help;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .word-tip:hover,
+    .word-tip.active-tip {
+      color: #ffffff;
+      background-color: rgba(99, 102, 241, 0.32);
+      border-bottom-color: #818cf8;
+    }
+
+    #word-tooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 240px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      border-radius: 12px;
+      padding: 7px 11px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    #word-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -100%) translateY(0);
+    }
+
+    #word-tooltip::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(129, 140, 248, 0.65) transparent transparent transparent;
+    }
   </style>
 </head>
 
@@ -196,6 +248,12 @@
       </button>
     </div>
   </footer>
+
+  <!-- Geçici Kelime Anlam Balonu -->
+  <div id="word-tooltip" role="tooltip" aria-hidden="true">
+    <div id="word-tooltip-en" class="text-[11px] font-bold text-indigo-300 tracking-wide"></div>
+    <div id="word-tooltip-tr" class="text-xs font-medium text-slate-100 mt-0.5"></div>
+  </div>
 
   <script>
     // TÜM KELİME HAVUZU (Son Hafta + Tahta + Defter Notları - A2 Örnek Cümleli)
@@ -392,11 +450,14 @@
       const backExAudioBtn = document.getElementById("back-ex-audio");
       const pronHtml = buildPronHtml(item);
 
+      hideWordTooltip();
+      const interactiveExEn = buildInteractiveSentence(item.exEn);
+
       if (mode === 'en-tr') {
         frontLangTagEl.innerText = "İngilizce";
         frontLangTagEl.className = "px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 font-semibold uppercase tracking-wider text-xs";
         frontWordEl.innerText = item.en;
-        frontExampleEl.innerText = `"${item.exEn}"`;
+        frontExampleEl.innerHTML = `&ldquo;${interactiveExEn}&rdquo;`;
         frontPronEl.innerHTML = pronHtml;
         frontPronEl.classList.remove("hidden");
         frontExAudioBtn.classList.remove("hidden");
@@ -418,7 +479,7 @@
 
         backLangTagEl.innerText = "İngilizce Karşılığı";
         backWordEl.innerText = item.en;
-        backExampleEl.innerText = `"${item.exEn}"`;
+        backExampleEl.innerHTML = `&ldquo;${interactiveExEn}&rdquo;`;
         backPronEl.innerHTML = pronHtml;
         backPronEl.classList.remove("hidden");
         backExAudioBtn.classList.remove("hidden");
@@ -494,6 +555,7 @@
     }
 
     function flipCard() {
+      hideWordTooltip();
       const card = document.getElementById("flashcard");
       isFlipped = !isFlipped;
       if (isFlipped) {
@@ -563,6 +625,97 @@
       if (distance < -50) nextCard();
       else if (distance > 50) prevCard();
     }, false);
+
+    // Örnek cümlelerdeki tüm kelimeler için yerleşik Türkçe sözlük (anlık, çevrimdışı çalışır)
+    const wordGlossary = {"a":"bir","about":"hakkında, ile ilgili","accumulate":"biriktirmek, birikmek","accurate":"doğru, isabetli, tam","address":"adres","advanced":"ileri düzey, gelişmiş","advice":"tavsiye, öğüt","afford":"maddi gücü yetmek","after":"sonra, ardından","ago":"önce (zaman)","ahead":"önde, ileride, önümüzde","airport":"havalimanı","all":"tüm, bütün, hepsi","alleviate":"hafifletmek, azaltmak","almost":"neredeyse, az kalsın","always":"her zaman, daima","am":"olmak (ben ...im)","an":"bir","and":"ve","antibiotics":"antibiyotik","application":"başvuru, uygulama","appointment":"randevu","are":"olmak (sen/biz/onlar ...)","argue":"tartışmak","arrange":"ayarlamak, organize etmek","arrested":"tutukladı (arrest geçmiş hali)","arrive":"varmak, ulaşmak","assume":"varsaymak, farz etmek","at":"-de / -da (yer veya saat)","available":"müsait, mevcut","avoid":"kaçınmak, uzak durmak","away":"uzakta, uzağa","back":"sırt; geri","battery":"pil, batarya","be":"olmak","because":"çünkü, yüzünden","before":"önce","began":"başladı (begin geçmiş hali)","best":"en iyi","big":"büyük","birds":"kuşlar","book":"kitap; rezervasyon yapmak","booked":"rezervasyon yaptı (book geçmiş hali)","bought":"satın aldı (buy geçmiş hali)","bread":"ekmek","break":"mola, ara","breakfast":"kahvaltı","bridge":"köprü","bright":"aydınlık, parlak","brought":"yetiştirdi / getirdi (bring geçmiş hali)","budget":"bütçe","bus":"otobüs","business":"iş, işletme","busy":"yoğun, meşgul","buy":"satın almak","cafe":"kafe","cake":"kek, pasta","call":"aramak (telefon), çağırmak","calming":"sakinleştirici, rahatlatıcı","camera":"kamera","can":"-ebilmek (yapabilir)","can't":"yapamaz, -emez (cannot kısaltması)","cancel":"iptal etmek","cannot":"yapamaz, -emez","carry":"taşımak (carry on: devam etmek)","change":"değişiklik, değişmek","charge":"ücret istemek","cheap":"ucuz","checked":"kontrol etti, baktı (check geçmiş hali)","cheer":"neşelendirmek (cheer up: keyfini yerine getirmek)","chocolate":"çikolata","choice":"seçim, tercih","clarify":"netleştirmek, açıklamak","class":"sınıf, ders","classmates":"sınıf arkadaşları","clear":"net, açık, berrak","clothes":"kıyafetler, giysiler","clouds":"bulutlar","coat":"mont, kaban, palto","coffee":"kahve","cold":"soğuk","company":"şirket, firma","compare":"karşılaştırmak, kıyaslamak","complex":"karmaşık, karışık","consequence":"sonuç, netice","consistent":"tutarlı, istikrarlı","consume":"tüketmek","contain":"içermek, kapsamak","contributed":"katkı sağladı (contribute geçmiş hali)","convenient":"uygun, elverişli, kullanışlı","conversation":"sohbet, karşılıklı konuşma","could":"-ebilir misin / -ebilirdi","course":"kurs, ders","crowded":"kalabalık","crucial":"hayati, çok önemli","customer":"müşteri","dark":"kara, koyu, karanlık","day":"gün","deadline":"son teslim tarihi, bitiş tarihi","deal":"ilgilenmek (deal with: başa çıkmak)","decide":"karar vermek","definition":"tanım, tarif","delay":"gecikme, rötar","demonstrate":"göstermek, kanıtlamak","desk":"çalışma masası, sıra","develop":"geliştirmek, gelişmek","dictionary":"sözlük","didn't":"yapmadı (did not kısaltması)","disgusting":"iğrenç, tiksindirici","distinctive":"ayırt edici, belirgin, eşsiz","dizzy":"başı dönen, sersemlemiş","do":"yapmak (yardımcı fiil)","doctor":"doktor","doctor's":"doktorun","does":"yapar mı (soru yardımcı fiili)","don't":"yapma / yapmam (do not kısaltması)","dramatically":"çarpıcı / önemli ölçüde","during":"boyunca, sırasında","earn":"para kazanmak","easily":"kolayca","eat":"yemek yemek","effect":"etki, tesir","email":"e-posta","emphasized":"vurguladı (emphasize geçmiş hali)","encountered":"karşılaştı (encounter geçmiş hali)","energy":"enerji","engineers":"mühendisler","english":"İngilizce","entry":"giriş","essential":"temel, hayati, çok önemli","established":"kurdu (establish geçmiş hali)","evaluate":"değerlendirmek","evening":"akşam","every":"her","everyone":"herkes","everywhere":"her yerde","evidence":"kanıt, delil","exam":"sınav","exchange":"değiştirmek, takas etmek","exhausted":"tükenmiş, bitkin, çok yorgun","expand":"genişletmek, büyütmek","expose":"maruz bırakmak","extra":"ekstra, fazladan","family":"aile","family's":"ailenin","fast":"hızlı","feature":"özellik, nitelik","fed":"bıkmış (fed up with: usanmış)","fee":"ücret","felt":"hissetti (feel geçmiş hali)","fifty":"elli (50)","find":"bulmak (find out: öğrenmek)","finished":"bitirdi (finish geçmiş hali)","first":"ilk, birinci, önce","five":"beş (5)","fixed":"tamir etti (fix geçmiş hali)","flat":"daire, apartman dairesi","food":"yiyecek, yemek","for":"için","forget":"unutmak","found":"buldu (find geçmiş hali)","free":"ücretsiz, özgür","fresh":"taze","friday":"Cuma","friend":"arkadaş","friends":"arkadaşlar","from":"-den / -dan","fruit":"meyve","fruits":"meyveler","gave":"verdi (give geçmiş hali)","get":"almak, olmak (get rid of / get on well)","glasses":"gözlük","good":"iyi, güzel","grandfather":"dede, büyükbaba","grandparents":"dede ve büyükanne","great":"harika, büyük","habits":"alışkanlıklar","had":"sahipti / zorunda kaldı (have geçmiş hali)","hand":"el (hand in: teslim etmek)","handle":"halletmek, başa çıkmak, idare etmek","happy":"mutlu","has":"sahip (he/she/it için have)","have":"sahip olmak; (have to: zorunda olmak)","he":"o (erkek)","heater":"ısıtıcı, kalorifer","heavy":"yoğun, ağır","help":"yardım etmek","helps":"yardım eder","her":"onun / onu (kadın)","here":"burada, buraya","him":"onu, ona (erkek)","hire":"işe almak","his":"onun (erkek)","homework":"ev ödevi","hot":"sıcak","hotel":"otel","house":"ev","how":"nasıl","hurts":"ağrıyor, acıyor (hurt)","i":"ben","ideas":"fikirler","important":"önemli","in":"içinde, -de / -da","includes":"içerir, dahildir (include)","increased":"arttı (increase geçmiş hali)","indicate":"göstermek, işaret etmek","intense":"yoğun","is":"olmak (o ...dir)","issue":"konu, mesele, sorun","it":"o (cansız / durum)","its":"onun (cansız)","job":"iş, meslek","keep":"tutmak, sürdürmek (keep up with: yetişmek)","landlord":"ev sahibi","language":"dil, lisan","laptop":"dizüstü bilgisayar","larger":"daha büyük","last":"son, geçen","learning":"öğrenmek, öğrenme","leave":"ayrılmak, çıkmak","let's":"hadi ...alım (let us)","like":"sevmek; gibi","liras":"lira","little":"biraz, küçük","living":"yaşayan (living room: oturma odası)","logical":"mantıklı, akla yatkın","long":"uzun","looks":"görünüyor (look)","lunch":"öğle yemeği","m":"öğleden sonra (p.m. kısaltması)","main":"ana, temel","manages":"yönetiyor (manage)","market":"pazar, market","math":"matematik","me":"beni, bana","measure":"ölçmek","meeting":"toplantı","milk":"süt","monday":"Pazartesi","mondays":"Pazartesi günleri","money":"para","more":"daha fazla","morning":"sabah","movie":"film","much":"çok, fazla","museum":"müze","music":"müzik","must":"-meli / -malı (zorunluluk)","my":"benim","near":"yakınında","nearby":"yakınlarda, civarda","need":"ihtiyaç duymak, gerekmek","new":"yeni","nice":"güzel, hoş","night":"gece","noisy":"gürültülü","not":"değil (olumsuzluk)","now":"şimdi, şu an","nuts":"kuruyemiş, fındık/fıstık","o'clock":"saat tam ... (zaman ifadesi)","observe":"gözlemlemek, incelemek","obvious":"apaçık, bariz, besbelli","of":"-in / -ın (aitlik)","off":"kapalı / ayrı (put off: ertelemek)","often":"sık sık","old":"eski, yaşlı","on":"üzerinde, -de / -da","our":"bizim","out":"dışarı (find out / pass out / run out)","over":"sırasında, üzerinde (over coffee: kahve eşliğinde)","owe":"borçlu olmak","p":"öğleden sonra (p.m. kısaltması)","park":"park","part-time":"yarı zamanlı","passed":"geçti (passed away / passed out)","pharmacy":"eczane","phone":"telefon","picnic":"piknik","plan":"plan","plans":"planlıyor (plan)","plastic":"plastik","please":"lütfen","plug":"fiş (plug in: fişe takmak)","police":"polis","prescription":"reçete","price":"fiyat","prices":"fiyatlar","problem":"sorun, problem","process":"süreç, işlem","project":"proje","property":"mülk, taşınmaz","protect":"korumak","provides":"sağlar, temin eder (provide)","put":"koymak (put off: ertelemek)","question":"soru","rain":"yağmur","ran":"koştu / bitti (run geçmiş hali)","reach":"ulaşmak, varmak","reading":"okumak, okuma","really":"gerçekten","recognize":"tanımak, fark etmek","reduce":"azaltmak, düşürmek","reliable":"güvenilir","rent":"kiralamak, kira","replace":"yenisiyle değiştirmek","restricts":"sınırlar, yasaklar (restrict)","rid":"kurtulmak (get rid of)","right":"tam / hemen (right now: şu an)","road":"yol","room":"oda","rule":"kural","satisfaction":"memnuniyet, tatmin","schedule":"program, zaman çizelgesi","school":"okul","sells":"satar, satıyor (sell)","sent":"gönderdi (send geçmiş hali)","she":"o (kadın)","shirt":"gömlek","shop":"dükkan, mağaza","short":"kısa","should":"-meli / -malı (tavsiye)","significant":"önemli, kayda değer","sincere":"samimi, içten","sitting":"oturmak, oturma","six":"altı (6)","size":"beden, boyut","skin":"cilt, deri","sleep":"uyku, uyumak","slow":"yavaş","small":"küçük","smartphone":"akıllı telefon","smell":"koku","smells":"kokuyor (smell)","snow":"kar","so":"bu yüzden; o kadar","some":"biraz, bazı","sore":"ağrıyan, acıyan (sore throat: boğaz ağrısı)","sounds":"kulağa ... geliyor (sound)","source":"kaynak","spacious":"geniş, ferah","speak":"konuşmak (speak up: yüksek sesle konuşmak)","starts":"başlar, başlıyor (start)","still":"hâlâ","stood":"ayağa kalktı (stand geçmiş hali)","stop":"durak, durmak","street":"sokak, cadde","strong":"güçlü, sağlam","structure":"yapı, bünye","study":"ders çalışmak","sun":"güneş","sunday":"Pazar","sunset":"gün batımı","support":"desteklemek","sustain":"sürdürmek, devam ettirmek","table":"masa","take":"almak (take a break: mola vermek)","taking":"alıyor, gidiyor (take)","talk":"konuşmak","task":"görev","tea":"çay","teacher":"öğretmen","teachers":"öğretmenler","thank":"teşekkür etmek","that":"o, şu; ki","the":"belirli tanımlık (bu/o)","their":"onların","then":"sonra, o zaman","there":"orada (there is/was: var/vardı)","they":"onlar","thief":"hırsız","things":"şeyler, canlılar","this":"bu","three":"üç (3)","throat":"boğaz","tidy":"düzenli (tidy up: toparlamak)","time":"zaman, saat","to":"-e / -a (yönelme veya mastar)","today":"bugün","tomorrow":"yarın","tonight":"bu akşam, bu gece","too":"fazla, aşırı; ayrıca","town":"kasaba, ilçe","traffic":"trafik","train":"tren","trip":"gezi, yolculuk","try":"denemek, çalışmak","two":"iki (2)","universal":"evrensel","until":"-e kadar","up":"yukarı (bring up / tidy up / cheer up)","urgent":"acil","us":"bize, bizi","use":"kullanım, kullanmak","various":"çeşitli, türlü türlü","verify":"doğrulamak, onaylamak","very":"çok","vitamins":"vitaminler","vocabulary":"kelime dağarcığı","waiting":"beklemek, bekleme","walk":"yürüyüş, yürümek","walks":"yürüyor (walk)","want":"istemek","warm":"ılık, sıcak tutan","was":"idi (be geçmiş hali)","watch":"kol saati; izlemek","water":"su","we":"biz","wear":"giymek, takmak","weather":"hava durumu","week":"hafta","well":"iyi (get on well: iyi geçinmek)","what":"ne","which":"hangi","who":"kim, ... olan kişi","wi-fi":"kablosuz internet (Wi-Fi)","widespread":"yaygın, geniş çapta","width":"genişlik, en","will":"-ecek / -acak (gelecek zaman)","window":"pencere","with":"ile, birlikte","work":"iş, çalışmak","works":"çalışıyor (work)","worry":"endişelenmek, merak etmek","worth":"değer, değerinde","year":"yıl, sene","years":"yıllar","yesterday":"dün","you":"sen, siz","your":"senin, sizin","yourself":"kendini, kendin"};
+
+    let activeTipSpan = null;
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function lookupWordMeaning(rawWord) {
+      const key = rawWord.toLowerCase();
+      if (wordGlossary[key]) return wordGlossary[key];
+      const noApos = key.replace(/'s$/, "");
+      if (wordGlossary[noApos]) return wordGlossary[noApos];
+      return "";
+    }
+
+    function buildInteractiveSentence(sentence) {
+      if (!sentence) return "";
+      const tokenRegex = /([A-Za-z]+(?:'[A-Za-z]+)?(?:-[A-Za-z]+)?)/g;
+      let result = "";
+      let lastIdx = 0;
+      let match;
+      while ((match = tokenRegex.exec(sentence)) !== null) {
+        result += escapeHtml(sentence.slice(lastIdx, match.index));
+        const word = match[0];
+        const meaning = lookupWordMeaning(word);
+        if (meaning) {
+          result += `<span class="word-tip" data-word="${escapeHtml(word)}" data-meaning="${escapeHtml(meaning)}" onmouseenter="showWordTooltip(this)" onmouseleave="hideWordTooltip()" onclick="toggleWordTooltip(event, this)">${escapeHtml(word)}</span>`;
+        } else {
+          result += escapeHtml(word);
+        }
+        lastIdx = match.index + word.length;
+      }
+      result += escapeHtml(sentence.slice(lastIdx));
+      return result;
+    }
+
+    function showWordTooltip(el) {
+      const tooltip = document.getElementById("word-tooltip");
+      const enEl = document.getElementById("word-tooltip-en");
+      const trEl = document.getElementById("word-tooltip-tr");
+      if (!tooltip || !el) return;
+
+      if (activeTipSpan && activeTipSpan !== el) {
+        activeTipSpan.classList.remove("active-tip");
+      }
+      activeTipSpan = el;
+      el.classList.add("active-tip");
+
+      enEl.innerText = el.dataset.word;
+      trEl.innerText = el.dataset.meaning;
+
+      const rect = el.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const topY = rect.top - 10;
+
+      // Ekran dışına taşmayı engelle
+      const margin = 126;
+      const clampedX = Math.max(margin, Math.min(window.innerWidth - margin, centerX));
+      tooltip.style.left = `${clampedX}px`;
+      tooltip.style.top = `${Math.max(58, topY)}px`;
+      tooltip.classList.add("visible");
+      tooltip.setAttribute("aria-hidden", "false");
+    }
+
+    function hideWordTooltip() {
+      const tooltip = document.getElementById("word-tooltip");
+      if (tooltip) {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+      if (activeTipSpan) {
+        activeTipSpan.classList.remove("active-tip");
+        activeTipSpan = null;
+      }
+    }
+
+    function toggleWordTooltip(event, el) {
+      event.stopPropagation();
+      if (activeTipSpan === el) {
+        hideWordTooltip();
+      } else {
+        showWordTooltip(el);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".word-tip")) hideWordTooltip();
+    });
 
     window.onload = function () {
       lucide.createIcons();
